@@ -26,15 +26,18 @@ public class StudentController {
 
     @GetMapping
     public ResponseEntity<CollectionModel<EntityModel<StudentDTO>>> getAll(){
-        return studentService.findAll().stream()
+        List<EntityModel<StudentDTO>> students = studentService.findAll().stream()
                 .map(student -> EntityModel.of(student,
-                linkTo(methodOn(StudentController.class).getByRef(student.studentRef())).withRel("users")))
-                .map(ResponseEntity::ok);
+                        linkTo(methodOn(StudentController.class).getByRef(student.studentRef())).withSelfRel()))
+                .toList();
+
+        return ResponseEntity.ok(CollectionModel.of(students,
+                linkTo(methodOn(StudentController.class).getAll()).withSelfRel()));
     }
 
     @GetMapping("/{ref}")
     public ResponseEntity<EntityModel<StudentDTO>> getByRef(@PathVariable String ref){
-        return studentService.findByRef()
+        return studentService.findByRef(ref)
                 .map(student -> EntityModel.of(student,
                         linkTo(methodOn(StudentController.class).getByRef(ref)).withSelfRel(),
                         linkTo(methodOn(StudentController.class).getAll()).withRel("students")))
